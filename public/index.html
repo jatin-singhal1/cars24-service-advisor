@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cars24 — Service Inspection</title>
+  <!-- Geist Sans from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ─── Design tokens ──────────────────────────────────────────── */
+    :root {
+      --blue:        #4736FE;
+      --blue-dark:   #2B2098;
+      --blue-light:  #E3E1FF;
+      --mint:        #63FFB1;
+      --amber:       #FEE685;
+      --orange:      #FF4F01;
+      --text:        #020618;
+      --white:       #FFFFFF;
+      --bg:          #F4F3FF;
+      --border:      #E4E2F8;
+      --muted:       #7C7A96;
+      --radius-card: 16px;
+      --radius-input: 10px;
+      --radius-btn:   25px;
+    }
+
+    /* ─── Reset & base ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Header ─────────────────────────────────────────────────── */
+    .header {
+      background: var(--white);
+      border-bottom: 1.5px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header img {
+      height: 34px;
+      width: auto;
+      display: block;
+    }
+
+    /* ─── Page layout ────────────────────────────────────────────── */
+    .page {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 36px 20px 96px;
+    }
+
+    .page-heading {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    .page-sub {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    /* ─── Form cards ─────────────────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-card);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .card-head {
+      background: var(--blue-light);
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-head-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .card-body {
+      padding: 22px;
+    }
+
+    /* ─── Grid rows ──────────────────────────────────────────────── */
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .row-2:last-child { margin-bottom: 0; }
+
+    /* ─── Form fields ────────────────────────────────────────────── */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .field label .opt {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--text);
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-input);
+      padding: 10px 13px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3.5px rgba(71,54,254,0.10);
+    }
+    input::placeholder, textarea::placeholder {
+      color: #B8B6D4;
+    }
+    input.is-error, textarea.is-error {
+      border-color: var(--orange);
+      box-shadow: none;
+    }
+    .field-error {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--orange);
+      display: none;
+    }
+    .field-error.show { display: block; }
+
+    textarea {
+      resize: vertical;
+      min-height: 96px;
+      line-height: 1.6;
+    }
+
+    /* ─── Number input — hide spinners ───────────────────────────── */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    /* ─── Measurement input with mm unit ─────────────────────────── */
+    .meas-wrap {
+      position: relative;
+    }
+    .meas-wrap input {
+      padding-right: 38px;
+    }
+    .meas-unit {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    /* ─── Status chip (live preview) ─────────────────────────────── */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px 3px 7px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 5px;
+      transition: opacity 0.15s ease;
+    }
+    .pill-safe    { background: rgba(99,255,177,0.22); color: #006B3F; }
+    .pill-monitor { background: rgba(254,230,133,0.45); color: #7A5500; }
+    .pill-replace { background: rgba(255,79,1,0.10);   color: #CC3300; }
+
+    /* ─── 2 × 2 measurement grid ─────────────────────────────────── */
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .meas-cell { display: flex; flex-direction: column; gap: 5px; }
+    .meas-cell .meas-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* ─── Toggle switches ────────────────────────────────────────── */
+    .toggle-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      background: #FAFAFF;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      transition: border-color 0.15s;
+    }
+    .toggle-row:has(input:checked) {
+      border-color: rgba(71,54,254,0.28);
+      background: rgba(71,54,254,0.03);
+    }
+    .toggle-row-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      user-select: none;
+    }
+
+    /* The actual toggle */
+    .toggle {
+      position: relative;
+      width: 46px;
+      height: 25px;
+      flex-shrink: 0;
+    }
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: #CCC9E8;
+      border-radius: 13px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .toggle-thumb {
+      position: absolute;
+      width: 19px;
+      height: 19px;
+      background: var(--white);
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.22);
+      transition: transform 0.2s ease;
+      pointer-events: none;
+    }
+    .toggle input:checked ~ .toggle-track  { background: var(--blue); }
+    .toggle input:checked ~ .toggle-thumb  { transform: translateX(21px); }
+    .toggle input:focus-visible ~ .toggle-track {
+      outline: 3px solid rgba(71,54,254,0.3);
+      outline-offset: 2px;
+    }
+
+    /* ─── Submit button ──────────────────────────────────────────── */
+    .btn-submit {
+      width: 100%;
+      padding: 15px;
+      background: var(--blue);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius-btn);
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+      margin-top: 6px;
+    }
+    .btn-submit:hover:not(:disabled) {
+      background: var(--blue-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(71,54,254,0.28);
+    }
+    .btn-submit:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+    .btn-submit:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    /* ─── Spinner ────────────────────────────────────────────────── */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.35);
+      border-top-color: var(--white);
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── State cards (success / error) ─────────────────────────── */
+    .state-card {
+      display: none;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 44px 28px 36px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .state-card.show { display: block; }
+
+    .state-icon { font-size: 46px; margin-bottom: 14px; line-height: 1; }
+    .state-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .state-msg {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      padding: 11px 26px;
+      background: transparent;
+      border: 2px solid var(--blue);
+      color: var(--blue);
+      border-radius: var(--radius-btn);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn-outline:hover { background: var(--blue); color: var(--white); }
+
+    .btn-primary-sm {
+      display: inline-flex;
+      align-items: center;
+      padding: 11px 26px;
+      background: var(--blue);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius-btn);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary-sm:hover { background: var(--blue-dark); }
+
+    /* ─── Loading overlay on form ────────────────────────────────── */
+    .form-wrap {
+      position: relative;
+    }
+    .form-wrap.loading {
+      opacity: 0.55;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* ─── Responsive ─────────────────────────────────────────────── */
+    @media (max-width: 480px) {
+      .row-2, .grid-2x2 {
+        grid-template-columns: 1fr;
+      }
+      .page-heading { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────────────────── -->
+  <header class="header">
+    <img src="/logo.png" alt="Cars24">
+  </header>
+
+  <!-- ── Page ───────────────────────────────────────────────────────── -->
+  <main class="page">
+
+    <h1 class="page-heading">Service Inspection</h1>
+    <p class="page-sub">Complete the checks below to generate and send the customer report.</p>
+
+    <!-- ── Success state ──────────────────────────────────────────── -->
+    <div class="state-card" id="successCard">
+      <div class="state-icon">✅</div>
+      <div class="state-title">Report sent</div>
+      <div class="state-msg">Report sent to Jatin and Syed on Slack</div>
+      <button class="btn-primary-sm" onclick="resetForm()">New inspection</button>
+    </div>
+
+    <!-- ── Error state ────────────────────────────────────────────── -->
+    <div class="state-card" id="errorCard">
+      <div class="state-icon">⚠️</div>
+      <div class="state-title">Something went wrong</div>
+      <div class="state-msg" id="errorMsg">Something went wrong. Please try again.</div>
+      <button class="btn-outline" onclick="retry()">Try again</button>
+    </div>
+
+    <!-- ── Form ───────────────────────────────────────────────────── -->
+    <div class="form-wrap" id="formWrap">
+    <form id="inspectionForm" novalidate>
+
+      <!-- Customer & Vehicle ──────────────────────────────────────── -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-head-label">Customer &amp; Vehicle</span>
+        </div>
+        <div class="card-body">
+          <div class="row-2">
+            <div class="field">
+              <label for="customerName">Customer name</label>
+              <input type="text" id="customerName" name="customerName"
+                     placeholder="e.g. Sarah Mitchell" autocomplete="off">
+              <span class="field-error" id="err-customerName">Please enter the customer's name</span>
+            </div>
+            <div class="field">
+              <label for="year">Year <span class="opt">(optional)</span></label>
+              <input type="text" id="year" name="year"
+                     placeholder="e.g. 2021" maxlength="4">
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="carMake">Car make</label>
+              <input type="text" id="carMake" name="carMake"
+                     placeholder="e.g. Toyota" autocomplete="off">
+              <span class="field-error" id="err-carMake">Please enter the car make</span>
+            </div>
+            <div class="field">
+              <label for="carModel">Car model</label>
+              <input type="text" id="carModel" name="carModel"
+                     placeholder="e.g. Camry" autocomplete="off">
+              <span class="field-error" id="err-carModel">Please enter the car model</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checks Completed ────────────────────────────────────────── -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-head-label">Checks Completed</span>
+        </div>
+        <div class="card-body">
+          <div class="toggle-list">
+
+            <label class="toggle-row" for="brakeAlignmentTest">
+              <span class="toggle-row-label">Brake and alignment test</span>
+              <span class="toggle">
+                <input type="checkbox" id="brakeAlignmentTest" name="brakeAlignmentTest">
+                <span class="toggle-track"></span>
+                <span class="toggle-thumb"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row" for="digitalDiagnosticScan">
+              <span class="toggle-row-label">Digital diagnostic scan</span>
+              <span class="toggle">
+                <input type="checkbox" id="digitalDiagnosticScan" name="digitalDiagnosticScan">
+                <span class="toggle-track"></span>
+                <span class="toggle-thumb"></span>
+              </span>
+            </label>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Tyre Tread Depth ─────────────────────────────────────────── -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-head-label">Tyre Tread Depth</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-2x2">
+
+            <div class="meas-cell">
+              <span class="meas-label">Front left</span>
+              <div class="meas-wrap">
+                <input type="number" id="tyreFrontLeft" name="tyreFrontLeft"
+                       placeholder="0.0" step="0.1" min="0" max="30">
+                <span class="meas-unit">mm</span>
+              </div>
+              <span class="status-pill" id="sp-tyreFrontLeft" style="display:none"></span>
+              <span class="field-error" id="err-tyreFrontLeft">Required</span>
+            </div>
+
+            <div class="meas-cell">
+              <span class="meas-label">Front right</span>
+              <div class="meas-wrap">
+                <input type="number" id="tyreFrontRight" name="tyreFrontRight"
+                       placeholder="0.0" step="0.1" min="0" max="30">
+                <span class="meas-unit">mm</span>
+              </div>
+              <span class="status-pill" id="sp-tyreFrontRight" style="display:none"></span>
+              <span class="field-error" id="err-tyreFrontRight">Required</span>
+            </div>
+
+            <div class="meas-cell">
+              <span class="meas-label">Rear left</span>
+              <div class="meas-wrap">
+                <input type="number" id="tyreRearLeft" name="tyreRearLeft"
+                       placeholder="0.0" step="0.1" min="0" max="30">
+                <span class="meas-unit">mm</span>
+              </div>
+              <span class="status-pill" id="sp-tyreRearLeft" style="display:none"></span>
+              <span class="field-error" id="err-tyreRearLeft">Required</span>
+            </div>
+
+            <div class="meas-cell">
+              <span class="meas-label">Rear right</span>
+              <div class="meas-wrap">
+                <input type="number" id="tyreRearRight" name="tyreRearRight"
+                       placeholder="0.0" step="0.1" min="0" max="30">
+                <span class="meas-unit">mm</span>
+              </div>
+              <span class="status-pill" id="sp-tyreRearRight" style="display:none"></span>
+              <span class="field-error" id="err-tyreRearRight">Required</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Brake Pad Thickness ──────────────────────────────────────── -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-head-label">Brake Pad Thickness</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-2x2">
+
+            <div class="meas-cell">
+              <span class="meas-label">Front left</span>
+              <div class="meas-wrap">
+                <input type="number" id="brakeFrontLeft" name="brakeFrontLeft"
+                       placeholder="0.0" step="0.1" min="0" max="30">
+                <span class="meas-unit">mm</span>
+              </div>
+              <span class="status-pill" id="sp-brakeFrontLeft" style="display:none"></span>
+              <span class="field-error" id="err-brakeFrontLeft">Required</span>
+            </div>
+
+            <div class="meas-cell">
+              <span class="meas-label">Front right</span>
+              <div class="meas-wrap">
+                <input type="number" id="brakeFrontRight" name="brakeFrontRight"
+                       placeholder="0.0" step="0.1" min="0" max="30">
+                <span class="meas-unit">mm</span>
+              </div>
+              <span class="status-pill" id="sp-brakeFrontRight" style="display:none"></span>
+              <span class="field-error" id="err-brakeFrontRight">Required</span>
+            </div>
+
+            <div class="meas-cell">
+              <span class="meas-label">Rear left</span>
+              <div class="meas-wrap">
+                <input type="number" id="brakeRearLeft" name="brakeRearLeft"
+                       placeholder="0.0" step="0.1" min="0" max="30">
+                <span class="meas-unit">mm</span>
+              </div>
+              <span class="status-pill" id="sp-brakeRearLeft" style="display:none"></span>
+              <span class="field-error" id="err-brakeRearLeft">Required</span>
+            </div>
+
+            <div class="meas-cell">
+              <span class="meas-label">Rear right</span>
+              <div class="meas-wrap">
+                <input type="number" id="brakeRearRight" name="brakeRearRight"
+                       placeholder="0.0" step="0.1" min="0" max="30">
+                <span class="meas-unit">mm</span>
+              </div>
+              <span class="status-pill" id="sp-brakeRearRight" style="display:none"></span>
+              <span class="field-error" id="err-brakeRearRight">Required</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Mechanic Notes ───────────────────────────────────────────── -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-head-label">Mechanic Notes</span>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label for="mechanicNotes">
+              Additional notes <span class="opt">(optional)</span>
+            </label>
+            <textarea id="mechanicNotes" name="mechanicNotes"
+              placeholder="Any additional recommendations for this customer?"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit ───────────────────────────────────────────────────── -->
+      <button type="submit" class="btn-submit" id="submitBtn">
+        Generate Report
+      </button>
+
+    </form>
+    </div><!-- /form-wrap -->
+
+  </main>
+
+  <!-- ── Script ──────────────────────────────────────────────────────── -->
+  <script>
+    'use strict';
+
+    // ── Threshold logic (mirrors server) ─────────────────────────────
+    function tyreStatus(mm) {
+      const v = parseFloat(mm);
+      if (isNaN(v) || mm === '') return null;
+      if (v > 3)    return { label: 'Good to go',              cls: 'pill-safe',    icon: '✅' };
+      if (v >= 1.6) return { label: 'Worth keeping an eye on', cls: 'pill-monitor', icon: '⚠️' };
+      return              { label: 'Recommend replacing soon', cls: 'pill-replace', icon: '🔴' };
+    }
+    function brakeStatus(mm) {
+      const v = parseFloat(mm);
+      if (isNaN(v) || mm === '') return null;
+      if (v > 5)  return { label: 'Good to go',              cls: 'pill-safe',    icon: '✅' };
+      if (v >= 3) return { label: 'Worth keeping an eye on', cls: 'pill-monitor', icon: '⚠️' };
+      return            { label: 'Recommend replacing soon', cls: 'pill-replace', icon: '🔴' };
+    }
+
+    // ── Live status pills ─────────────────────────────────────────────
+    function bindPill(inputId, pillId, statusFn) {
+      const input = document.getElementById(inputId);
+      const pill  = document.getElementById(pillId);
+      if (!input || !pill) return;
+      input.addEventListener('input', () => {
+        const s = statusFn(input.value);
+        if (s) {
+          pill.className = `status-pill ${s.cls}`;
+          pill.innerHTML = `${s.icon} ${s.label}`;
+          pill.style.display = 'inline-flex';
+        } else {
+          pill.style.display = 'none';
+        }
+      });
+    }
+
+    bindPill('tyreFrontLeft',   'sp-tyreFrontLeft',   tyreStatus);
+    bindPill('tyreFrontRight',  'sp-tyreFrontRight',  tyreStatus);
+    bindPill('tyreRearLeft',    'sp-tyreRearLeft',    tyreStatus);
+    bindPill('tyreRearRight',   'sp-tyreRearRight',   tyreStatus);
+    bindPill('brakeFrontLeft',  'sp-brakeFrontLeft',  brakeStatus);
+    bindPill('brakeFrontRight', 'sp-brakeFrontRight', brakeStatus);
+    bindPill('brakeRearLeft',   'sp-brakeRearLeft',   brakeStatus);
+    bindPill('brakeRearRight',  'sp-brakeRearRight',  brakeStatus);
+
+    // ── Required field config ─────────────────────────────────────────
+    const REQUIRED = [
+      'customerName', 'carMake', 'carModel',
+      'tyreFrontLeft', 'tyreFrontRight', 'tyreRearLeft', 'tyreRearRight',
+      'brakeFrontLeft', 'brakeFrontRight', 'brakeRearLeft', 'brakeRearRight',
+    ];
+
+    // ── Clear individual error on input ───────────────────────────────
+    REQUIRED.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => clearError(id));
+    });
+
+    function clearError(id) {
+      const el = document.getElementById(id);
+      const err = document.getElementById(`err-${id}`);
+      if (el)  el.classList.remove('is-error');
+      if (err) err.classList.remove('show');
+    }
+
+    function showError(id) {
+      const el = document.getElementById(id);
+      const err = document.getElementById(`err-${id}`);
+      if (el)  el.classList.add('is-error');
+      if (err) err.classList.add('show');
+    }
+
+    // ── Validate ──────────────────────────────────────────────────────
+    function validate() {
+      let ok = true;
+      let firstBad = null;
+      REQUIRED.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || !String(el.value).trim()) {
+          showError(id);
+          if (!firstBad) firstBad = el;
+          ok = false;
+        }
+      });
+      if (firstBad) firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return ok;
+    }
+
+    // ── Collect form data ─────────────────────────────────────────────
+    function collect() {
+      return {
+        customerName:        document.getElementById('customerName').value.trim(),
+        carMake:             document.getElementById('carMake').value.trim(),
+        carModel:            document.getElementById('carModel').value.trim(),
+        year:                document.getElementById('year').value.trim(),
+        brakeAlignmentTest:  document.getElementById('brakeAlignmentTest').checked,
+        digitalDiagnosticScan: document.getElementById('digitalDiagnosticScan').checked,
+        tyreFrontLeft:       document.getElementById('tyreFrontLeft').value,
+        tyreFrontRight:      document.getElementById('tyreFrontRight').value,
+        tyreRearLeft:        document.getElementById('tyreRearLeft').value,
+        tyreRearRight:       document.getElementById('tyreRearRight').value,
+        brakeFrontLeft:      document.getElementById('brakeFrontLeft').value,
+        brakeFrontRight:     document.getElementById('brakeFrontRight').value,
+        brakeRearLeft:       document.getElementById('brakeRearLeft').value,
+        brakeRearRight:      document.getElementById('brakeRearRight').value,
+        mechanicNotes:       document.getElementById('mechanicNotes').value.trim(),
+      };
+    }
+
+    // ── UI states ─────────────────────────────────────────────────────
+    const formWrap    = document.getElementById('formWrap');
+    const submitBtn   = document.getElementById('submitBtn');
+    const successCard = document.getElementById('successCard');
+    const errorCard   = document.getElementById('errorCard');
+    const errorMsg    = document.getElementById('errorMsg');
+
+    function setLoading(on) {
+      formWrap.classList.toggle('loading', on);
+      submitBtn.disabled = on;
+      submitBtn.innerHTML = on
+        ? '<div class="spinner"></div> Generating your report&hellip;'
+        : 'Generate Report';
+    }
+
+    function showSuccess() {
+      formWrap.style.display = 'none';
+      successCard.classList.add('show');
+      errorCard.classList.remove('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showErr(msg) {
+      errorMsg.textContent = msg || 'Something went wrong. Please try again.';
+      errorCard.classList.add('show');
+      setLoading(false);
+    }
+
+    // ── Last payload (for retry) ──────────────────────────────────────
+    let _lastPayload = null;
+
+    // ── Submit ────────────────────────────────────────────────────────
+    document.getElementById('inspectionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorCard.classList.remove('show');
+      if (!validate()) return;
+      const payload = collect();
+      _lastPayload = payload;
+      await submit(payload);
+    });
+
+    async function submit(payload) {
+      setLoading(true);
+      try {
+        const res = await fetch('/api/generate-report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(90_000),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json.success) {
+          showSuccess();
+        } else {
+          showErr(json.error || `Server error (${res.status}). Please try again.`);
+        }
+      } catch (err) {
+        if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+          showErr('The request timed out. The server may still be processing — please check Slack.');
+        } else {
+          showErr('Could not reach the server. Please check your connection and try again.');
+        }
+      }
+    }
+
+    function retry() {
+      errorCard.classList.remove('show');
+      if (_lastPayload) submit(_lastPayload);
+    }
+
+    function resetForm() {
+      document.getElementById('inspectionForm').reset();
+      formWrap.style.display = '';
+      setLoading(false);
+      successCard.classList.remove('show');
+      errorCard.classList.remove('show');
+      _lastPayload = null;
+      // Clear all status pills
+      document.querySelectorAll('.status-pill').forEach(p => { p.style.display = 'none'; });
+      // Clear all errors
+      REQUIRED.forEach(id => clearError(id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+
+</body>
+</html>
